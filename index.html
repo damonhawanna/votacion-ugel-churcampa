@@ -21,33 +21,54 @@
     </div>
   </header>
 
-  <!-- Main voting page -->
   <main class="voting-page">
     <div class="container">
-      
-      <!-- Instrucciones -->
-      <div class="message success" id="success-msg">
-        ¡Tu voto ha sido registrado con éxito!
-      </div>
-      <div class="message error" id="error-msg" style="display:none;">
-        Error: Ya has votado en esta sesión. ¡Gracias por participar!
-      </div>
 
-      <h2>Candidatos a Representante Provincial</h2>
+      <!-- Paso 1: Identificación por DNI -->
+      <section id="login-section" class="admin-card" style="max-width:560px;margin:30px auto;">
+        <h2>Ingreso al Voto</h2>
+        <p>Ingrese su DNI para emitir su voto. Solo pueden votar las personas registradas en el padrón.</p>
+        <div class="form-group">
+          <label for="dni-input">DNI</label>
+          <input type="text" id="dni-input" class="pin-input" placeholder="Ingrese su DNI" maxlength="12" inputmode="numeric" autocomplete="off">
+        </div>
+        <div id="login-msg" class="message error" style="display:none;"></div>
+        <div style="text-align:center;margin-top:16px;">
+          <button class="btn btn-primary" id="login-btn">Ingresar a votar</button>
+        </div>
+      </section>
 
-      <!-- Sección por distrito -->
-      <div id="candidates-root"></div>
+      <!-- Paso 2: Votación -->
+      <section id="voting-section" style="display:none;">
+        <div class="message" id="voter-info" style="display:none;background:#eef6ff;color:#0b3d91;border:1px solid #cfe3ff;"></div>
+        <div class="message success" id="success-msg" style="display:none;">
+          ¡Tu voto ha sido registrado con éxito!
+        </div>
+        <div class="message error" id="error-msg" style="display:none;"></div>
+        <div class="message error" id="duplicate-msg" style="display:none;">
+          Este DNI ya registró su voto. Gracias por participar.
+        </div>
 
-      <!-- Botón de votación final -->
-      <button class="vote-btn" id="vote-btn" disabled>Confirmar Voto</button>
+        <h2>Candidatos a Representante Provincial</h2>
+        <div id="candidates-root"></div>
 
-      <div class="message error" id="duplicate-msg" style="display:none;">
-        Has votado ya. Tu voto ha sido registrado.
-      </div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px;">
+          <button class="vote-btn" id="vote-btn" disabled>Confirmar Voto</button>
+          <button class="btn btn-secondary" id="cancel-btn" type="button">Cancelar</button>
+        </div>
+      </section>
+
+      <!-- Paso 3: Espera siguiente votante -->
+      <section id="wait-section" class="admin-card" style="display:none;max-width:560px;margin:30px auto;text-align:center;">
+        <h2>Voto registrado</h2>
+        <p id="wait-msg">Su voto fue registrado correctamente.</p>
+        <p style="color:#666;font-size:0.95rem;">La pantalla volverá al inicio para el siguiente votante.</p>
+        <button class="btn btn-primary" id="next-voter-btn" type="button">Siguiente votante</button>
+      </section>
 
     </div>
   </main>
 
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

@@ -175,6 +175,8 @@
           loadCandidateForm(candidates);
         }
         if (this.dataset.tab === 'resultados') {
+          const candidates = JSON.parse(localStorage.getItem('uvc_candidates') || '[]');
+          const votes = JSON.parse(localStorage.getItem('uvc_votes') || '{}');
           renderResultsSection(candidates, votes);
         }
       });
@@ -182,6 +184,8 @@
 
     // Renderizar sección de resultados
     function renderResultsSection(candidates, votes) {
+      candidates = candidates || JSON.parse(localStorage.getItem('uvc_candidates') || '[]');
+      votes = votes || JSON.parse(localStorage.getItem('uvc_votes') || '{}');
       const results = {};
       candidates.forEach(c => {
         results[c.id] = {
@@ -192,8 +196,11 @@
         };
       });
       
+      let blankVotes = 0;
       Object.values(votes).forEach(v => {
-        if (results[v.candidateId]) {
+        if (v.candidateId === 'blank') {
+          blankVotes++;
+        } else if (results[v.candidateId]) {
           results[v.candidateId].votes++;
         }
       });
@@ -202,6 +209,7 @@
       Object.values(results).forEach(r => {
         r.percent = totalVotes > 0 ? (r.votes / totalVotes * 100).toFixed(2) : 0;
       });
+      const blankPercent = totalVotes > 0 ? (blankVotes / totalVotes * 100).toFixed(2) : 0;
       
       let html = `<h3>Resumen General</h3>`;
       html += `<p>Total de votos: <strong>${totalVotes}</strong></p>`;
@@ -212,10 +220,13 @@
       
       sorted.forEach(([id, r]) => {
         html += `<li>
-          ${r.name} (${r.district})</strong>: ${r.votes} votos (${r.percent}%)
+          <strong>${r.name}</strong> (${r.district}): ${r.votes} votos (${r.percent}%)
           <span class="result-percent">${r.percent}%</span>
         </li>`;
       });
+      if (totalVotes > 0 || blankVotes > 0) {
+        html += `<li><strong>Voto en blanco</strong>: ${blankVotes} votos (${blankPercent}%) <span class="result-percent">${blankPercent}%</span></li>`;
+      }
       
       html += `</ul>`;
       document.getElementById('results-list').innerHTML = html;
@@ -295,14 +306,20 @@
         };
       });
       
+            let blankVotes = 0;
       Object.values(votes).forEach(v => {
-        if (results[v.candidateId]) {
+        if (v.candidateId === 'blank') {
+          blankVotes++;
+        } else if (results[v.candidateId]) {
           results[v.candidateId].votes++;
         }
       });
       
       const totalVotes = Object.values(votes).length;
+      const blankPercent = totalVotes > 0 ? (blankVotes / totalVotes * 100).toFixed(2) : 0;
       results.totalVotes = totalVotes;
+      results.blankVotes = blankVotes;
+      results.blankPercent = blankPercent;
       
       let content = '';
       
@@ -314,21 +331,23 @@
         const rows = [headers];
         
         const sorted = Object.entries(results)
-          .filter(([k, r]) => r.totalVotes > 0 || r.votes > 0)
+          .filter(([k, r]) => r && typeof r === 'object' && ('votes' in r))
           .sort((a, b) => b[1].votes - a[1].votes);
         
         sorted.forEach(([k, r]) => {
-          const percent = r.totalVotes > 0 ? (r.votes / r.totalVotes * 100).toFixed(2) : 0;
+          const percent = totalVotes > 0 ? (r.votes / totalVotes * 100).toFixed(2) : 0;
           rows.push([
             r.id,
             `"${r.nameFull}"`,
-            `"${r.surname}"`,
+            `"${r.surname||''}"`,
             `"${r.district}"`,
             `"${r.institution}"`,
-            `"${r.list}"`,
+            `"${r.list||''}"`,
             r.votes,
             percent
           ]);
+        });
+        rows.push(['blank','"Voto en blanco"','""','"-"','"-"','"-"', blankVotes, blankPercent]);
         });
         
         content = rows.map(row => row.map(cell => cell.replace(/"/g, '')).join(',')).join('\n');

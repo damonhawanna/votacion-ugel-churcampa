@@ -63,15 +63,18 @@ function getResults(candidates) {
   candidates.forEach(c => {
     results[c.id] = {
       votes: 0,
-      name: c.name + ' ' + c.surname,
+      name: [c.name,c.surname].filter(Boolean).join(' '),
       district: c.district,
       institution: c.institution
     };
   });
 
   // Contar votos
+  let blankVotes = 0;
   Object.values(votes).forEach(v => {
-    if (results[v.candidateId]) {
+    if (v.candidateId === 'blank') {
+      blankVotes++;
+    } else if (results[v.candidateId]) {
       results[v.candidateId].votes++;
     }
   });
@@ -81,9 +84,12 @@ function getResults(candidates) {
   Object.values(results).forEach(r => {
     r.percent = totalVotes > 0 ? (r.votes / totalVotes * 100).toFixed(2) : 0;
   });
+  const blankPercent = totalVotes > 0 ? (blankVotes / totalVotes * 100).toFixed(2) : 0;
 
   return {
     totalVotes,
+    blankVotes,
+    blankPercent,
     results,
     percentageChart: calculatePercentages(results, totalVotes)
   };
@@ -137,6 +143,20 @@ function renderCandidates(candidates) {
     html += `</div>`;
   });
 
+  html += `
+    <div class="district-card">
+      <h2>Opción especial</h2>
+      <div class="candidate-card" data-id="blank" onclick="selectCandidate('blank')">
+        <div class="candidate-avatar" style="background:#6b7280;color:#fff;">VB</div>
+        <div class="candidate-info">
+          <h3>Voto en blanco</h3>
+          <p>Registra tu voto sin seleccionar un candidato</p>
+        </div>
+        <span class="vote-badge">Seleccionar</span>
+      </div>
+    </div>
+  `;
+
   root.innerHTML = html;
 
 }
@@ -145,7 +165,11 @@ function renderCandidates(candidates) {
 function selectCandidate(candidateId) {
   const voterId = generateVoterId();
   const candidates = JSON.parse(localStorage.getItem(CONFIG.candidatesKey) || '[]');
-  const candidate = candidates.find(c => c.id === candidateId);
+  let candidate = candidates.find(c => c.id === candidateId);
+
+  if (candidateId === 'blank') {
+    candidate = { id: 'blank', name: 'Voto en blanco', surname: '', district: '-', institution: 'Voto en blanco', list: '' };
+  }
 
   if (!candidate) {
     showError('Candidato no encontrado');
@@ -241,10 +265,11 @@ document.addEventListener('DOMContentLoaded', function() {
       const results = getResults(
         JSON.parse(localStorage.getItem(CONFIG.candidatesKey) || '[]')
       );
-      alert(`Total de votos emitidos: ${results.totalVotes}\n\nResultado preliminar:\n${Object.entries(results.results)
+      const lines = Object.entries(results.results)
         .filter(([k, r]) => r.votes > 0)
-        .map(([k, r]) => `${results.results[k].name}: ${r.votes} votos (${r.percent}%)`)
-        .join('\n')}`);
+        .map(([k, r]) => `${r.name}: ${r.votes} votos (${r.percent}%)`);
+      if (results.blankVotes > 0) lines.push(`Voto en blanco: ${results.blankVotes} votos (${results.blankPercent}%)`);
+      alert(`Total de votos emitidos: ${results.totalVotes}\n\nResultado preliminar:\n${lines.join('\n')}`);
     }
   });
 });

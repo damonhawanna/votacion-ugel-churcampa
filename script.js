@@ -139,22 +139,6 @@ function renderCandidates(candidates) {
 
   root.innerHTML = html;
 
-  // Agregar event listeners a todos los tarjetas
-  document.querySelectorAll('.candidate-card').forEach(card => {
-    card.addEventListener('click', function() {
-      // Remover voto previo si se vuelve a clicar (cambio de voto)
-      const wasVoted = this.classList.contains('voted');
-      document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('voted'));
-      document.getElementById('vote-btn').disabled = wasVoted; // Si ya estaba votado, deshabilitar
-      
-      if (!wasVoted) {
-        this.classList.add('voted');
-        document.getElementById('vote-btn').disabled = false;
-      } else {
-        document.getElementById('vote-btn').disabled = true;
-      }
-    });
-  });
 }
 
 // Seleccionar candidato y registrar voto

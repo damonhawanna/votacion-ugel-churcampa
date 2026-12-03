@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Votación - Representante Provincial Secundaria UGEL Churcampa</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header institucional -->
+  <header>
+    <div class="container">
+      <div class="header-flex">
+        <img src="data/logo-ugel.png" alt="Logo UGEL Churcampa" class="logo">
+        <div>
+          <h1 class="header-title">UGEL Churcampa</h1>
+          <span>Elección Representante Provincial<br>Alcaldes Municipales Escolares</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main voting page -->
+  <main class="voting-page">
+    <div class="container">
+      
+      <!-- Instrucciones -->
+      <div class="message success" id="success-msg">
+        ¡Tu voto ha sido registrado con éxito!
+      </div>
+      <div class="message error" id="error-msg" style="display:none;">
+        Error: Ya has votado en esta sesión. ¡Gracias por participar!
+      </div>
+
+      <h2>Candidatos a Representante Provincial</h2>
+
+      <!-- Sección por distrito -->
+      <div id="candidates-root"></div>
+
+      <!-- Botón de votación final -->
+      <button class="vote-btn" id="vote-btn" disabled>Confirmar Voto</button>
+
+      <div class="message error" id="duplicate-msg" style="display:none;">
+        Has votado ya. Tu voto ha sido registrado.
+      </div>
+
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

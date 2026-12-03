@@ -1,0 +1,231 @@
+{
+  "districts": [
+    "Churcampa",
+    "Ihuircancha", 
+    "Agustín Únzaga",
+    "Leoncio Prado",
+    "San Miguel de Arma",
+    "Yanatile",
+    "Chaccho",
+    "Palma Sola",
+    "Chamis"
+  ],
+  "candidates": [
+    {
+      "id": 1,
+      "name": "María",
+      "surname": "Pérez",
+      "district": "Churcampa",
+      "institution": "I.E. Nuestra Señora del Carmen",
+      "list": "Lista Nueva Generación",
+      "avatar": "initials_m.png"
+    },
+    {
+      "id": 2,
+      "name": "Carlos",
+      "surname": "González",
+      "district": "Churcampa",
+      "institution": "I.E. José María Arguedas",
+      "list": "Compromiso Escolar",
+      "avatar": "initials_c.png"
+    },
+    {
+      "id": 3,
+      "name": "Ana",
+      "surname": "Ramos",
+      "district": "Churcampa",
+      "institution": "I.E. Francisco Bolognesi",
+      "list": "Vanguardia Estudiantil",
+      "avatar": "initials_a.png"
+    },
+    {
+      "id": 4,
+      "name": "José",
+      "surname": "López",
+      "district": "Ihuircancha",
+      "institution": "I.E. Alfonso Ugarte",
+      "list": "Progreso Juvenil",
+      "avatar": "initials_j.png"
+    },
+    {
+      "id": 5,
+      "name": "Laura",
+      "surname": "Martínez",
+      "district": "Ihuircancha",
+      "institution": "I.E. Santo Tomás",
+      "list": "Renovación Estudiantil",
+      "avatar": "initials_l.png"
+    },
+    {
+      "id": 6,
+      "name": "Diego",
+      "surname": "Sánchez",
+      "district": "Ihuircancha",
+      "institution": "I.E. San José",
+      "list": "Futuro Escolar",
+      "avatar": "initials_d.png"
+    },
+    {
+      "id": 7,
+      "name": "Sofía",
+      "surname": "Torres",
+      "district": "Agustín Únzaga",
+      "institution": "I.E. Mariano Melgar",
+      "list": "Zona Verde",
+      "avatar": "initials_s.png"
+    },
+    {
+      "id": 8,
+      "name": "Roberto",
+      "surname": "Flores",
+      "district": "Agustín Únzaga",
+      "institution": "I.E. Unión Nacional",
+      "list": "Fuerza Estudiantil",
+      "avatar": "initials_r.png"
+    },
+    {
+      "id": 9,
+      "name": "Patricia",
+      "surname": "Cáceres",
+      "district": "Agustín Únzaga",
+      "institution": "I.E. Cívica y Democrática",
+      "list": "Democracia Escolar",
+      "avatar": "initials_p.png"
+    },
+    {
+      "id": 10,
+      "name": "Fernando",
+      "surname": "Vargas",
+      "district": "Leoncio Prado",
+      "institution": "I.E. Óscar R. Benavides",
+      "list": "Liderazgo Estudiantil",
+      "avatar": "initials_f.png"
+    },
+    {
+      "id": 11,
+      "name": "Claudia",
+      "surname": "Mendoza",
+      "district": "Leoncio Prado",
+      "institution": "I.E. Pueblo Nuevo",
+      "list": "Compromiso Social",
+      "avatar": "initials_c2.png"
+    },
+    {
+      "id": 12,
+      "name": "Miguel",
+      "surname": "Reyes",
+      "district": "Leoncio Prado",
+      "institution": "I.E. San Agustín",
+      "list": "Transformación Estudiantil",
+      "avatar": "initials_m2.png"
+    },
+    {
+      "id": 13,
+      "name": "Elena",
+      "surname": "Jiménez",
+      "district": "San Miguel de Arma",
+      "institution": "I.E. Santa Rosa",
+      "list": "Tradición Escolar",
+      "avatar": "initials_e.png"
+    },
+    {
+      "id": 14,
+      "name": "Andrés",
+      "surname": "García",
+      "district": "San Miguel de Arma",
+      "institution": "I.E. Américo Vespucio",
+      "list": "Renovación y Cambio",
+      "avatar": "initials_a2.png"
+    },
+    {
+      "id": 15,
+      "name": "Carmen",
+      "surname": "Núñez",
+      "district": "Yanatile",
+      "institution": "I.E. Yanatile",
+      "list": "Corazón Estudiantil",
+      "avatar": "initials_cn.png"
+    },
+    {
+      "id": 16,
+      "name": "Pablo",
+      "surname": "Huamán",
+      "district": "Yanatile",
+      "institution": "I.E. San Carlos",
+      "list": "Fuerza Primaria",
+      "avatar": "initials_ph.png"
+    },
+    {
+      "id": 17,
+      "name": "Diana",
+      "surname": "Cayetano",
+      "district": "Chaccho",
+      "institution": "I.E. Chaccho",
+      "list": "Raíces Culturales",
+      "avatar": "initials_dc.png"
+    },
+    {
+      "id": 18,
+      "name": "Ricardo",
+      "surname": "Mendoza",
+      "district": "Chaccho",
+      "institution": "I.E. San Luis",
+      "list": "Identidad Estudiantil",
+      "avatar": "initials_rm.png"
+    },
+    {
+      "id": 19,
+      "name": "Verónica",
+      "surname": "Santillán",
+      "district": "Palma Sola",
+      "institution": "I.E. Palma Sola",
+      "list": "Proyección Estudiantil",
+      "avatar": "initials_vs.png"
+    },
+    {
+      "id": 20,
+      "name": "Samuel",
+      "surname": "Ortega",
+      "district": "Palma Sola",
+      "institution": "I.E. Mundo Nuevo",
+      "list": "Visión Estudiantil",
+      "avatar": "initials_so.png"
+    },
+    {
+      "id": 21,
+      "name": "Natalia",
+      "surname": "Ríos",
+      "district": "Chamis",
+      "institution": "I.E. Chamis",
+      "list": "Nuevo Horizonte",
+      "avatar": "initials_nr.png"
+    },
+    {
+      "id": 22,
+      "name": "Andrés",
+      "surname": "Quispe",
+      "district": "Chamis",
+      "institution": "I.E. San Francisco",
+      "list": "Futuro Comunitario",
+      "avatar": "initials_aq.png"
+    },
+    {
+      "id": 23,
+      "name": "Lucía",
+      "surname": "Alvarez",
+      "district": "Chamis",
+      "institution": "I.E. Juana de Arco",
+      "list": "Luz Propia",
+      "avatar": "initials_la.png"
+    },
+    {
+      "id": 24,
+      "name": "Matías",
+      "surname": "Paredes",
+      "district": "Chamis",
+      "institution": "I.E. César Vallejo",
+      "list": "Fuerza Campesina",
+      "avatar": "initials_mp.png"
+    }
+  ]
+}

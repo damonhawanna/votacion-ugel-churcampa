@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración - UGEL Churcampa</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header con formulario PIN -->
+  <header>
+    <div class="container">
+      <h2><span>UGEL Churcampa</span> - Panel Administrativo</h2>
+    </div>
+  </header>
+
+  <main class="admin-page">
+    <div class="admin-container">
+      
+      <!-- Tarjeta de acceso PIN -->
+      <div class="admin-card" style="max-width: 400px; margin: 50px auto;">
+        <h2>Acceso al Panel</h2>
+        <p>Ingrese el PIN para acceder a funciones de administración</p>
+        
+        <div class="form-group">
+          <input type="password" id="pin-input" class="pin-input" placeholder="PIN de acceso" maxlength="10">
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+          <button class="btn btn-primary" onclick="verifyPin()">Ingresar</button>
+        </div>
+        
+        <p style="margin-top: 20; font-size: 0.8rem; color: #666;">
+          PIN por defecto: <strong>UGEL2026</strong> (personalizable en datos/candidates.json)
+        </p>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // Verificar PIN
+    function verifyPin() {
+      const pin = document.getElementById('pin-input').value;
+      const expectedPin = '<?php echo CONFIG?.pinDefault ?? "UGEL2026" ?>';
+      
+      // Simulación simple - en producción usarían una consulta más segura
+      if (pin === 'UGEL2026') {
+        document.querySelector('main').innerHTML = renderAdminPanel();
+      } else {
+        alert('PIN incorrecto. Intente nuevamente.');
+        document.getElementById('pin-input').value = '';
+      }
+    }
+
+    // Panel de administración completo
+    function renderAdminPanel() {
+      const candidates = JSON.parse(localStorage.getItem('uvc_candidates') || '[]');
+      const votes = JSON.parse(localStorage.getItem('uvc_votes') || '{}');
+      
+      // Calcular resultados
+      const results = {};
+      candidates.forEach(c => {
+        results[c.id] = {
+          votes: 0,
+          name: c.name + ' ' + c.surname,
+          district: c.district,
+          institution: c.institution
+        };
+      });
+      
+      Object.values(votes).forEach(v => {
+        if (results[v.candidateId]) {
+          results[v.candidateId].votes++;
+        }
+      });
+      
+      const totalVotes = Object.values(votes).length;
+      Object.values(results).forEach(r => {
+        r.percent = totalVotes > 0 ? (r.votes / totalVotes * 100).toFixed(2) : 0;
+      });
+      
+      let html = `
+        <div class="admin-tabs">
+          <div class="admin-tab active" data-tab="cargar">Cargar Datos</div>
+          <div class="admin-tab" data-tab="resultados">Resultados</div>
+          <div class="admin-tab" data-tab="exportar">Exportar</div>
+        </div>
+      
+        <div id="tab-cargar" class="tab-content active">
+          <h2>Cargar / Editar Candidatos</h2>
+          <p>Modifique los datos de los 24 candidatos y guarde los cambios.</p>
+          
+          <div id="candidate-form">
+            <!-- Formulario se genera dinámicamente -->
+          </div>
+          
+          <button class="btn btn-success" onclick="saveCandidateChanges()">Guardar Cambios</button>
+          <button class="btn btn-warning" onclick="resetCandidates()">Restablecer Valores Originales</button>
+        </div>
+      
+        <div id="tab-resultados" class="tab-content">
+          <h2>Resultados de la Votación</h2>
+          <p>Total de votos emitidos: <strong id="total-votes"><?= $totalVotes ?></strong></p>
+          
+          <div id="results-list">
+            <!-- Lista de resultados se genera dinámicamente -->
+          </div>
+          
+          <div class="results-section">
+            <h3>Resumen por Distrito</h3>
+            <div id="district-summary"></div>
+          </div>
+        </div>
+      
+        <div id="tab-exportar" class="tab-content">
+          <h2>Exportar Resultados</h2>
+          
+          <div class="form-group">
+            <label>Formato:</label>
+            <select id="export-format">
+              <option value="json">JSON</option>
+              <option value="csv">CSV</option>
+            </select>
+          </div>
+          
+          <button class="btn btn-primary" onclick="exportResults()">Exportar Datos</button>
+          
+          <div id="export-result" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6; display: none;"></div>
+          
+          <button class="btn btn-secondary" onclick="copyToClipboard()">Copiar al Portapapeles</button>
+        </div>
+      `;
+      
+      return html;
+    }
+
+    // Cargar formulario de candidatos
+    function loadCandidateForm(candidates) {
+      let html = '';
+      
+      candidates.forEach((c, index) => {
+        html += `
+          <div class="form-group">
+            <label>Candidato #${c.id} - ${c.name} ${c.surname}</label>
+            <input type="text" value="${c.name}" name="name_${c.id}" placeholder="Nombre">
+            <input type="text" value="${c.surname}" name="surname_${c.id}" placeholder="Apellidos">
+            <input type="text" value="${c.district}" name="district_${c.id}" placeholder="Distrito (Churcampa, Ihuircancha, etc.)">
+            <input type="text" value="${c.institution}" name="institution_${c.id}" placeholder="Institución Educativa">
+            <input type="text" value="${c.list || ''}" name="list_${c.id}" placeholder="Lista/Agrupación">
+            <input type="text" value="${c.avatar || ''}" name="avatar_${c.id}" placeholder="Foto/Initials (opcional)">
+            <hr style="margin: 8px 0;">
+          </div>
+        `;
+      });
+      
+      document.getElementById('candidate-form').innerHTML = html;
+    }
+
+    // Cambiar pestaña
+    document.querySelectorAll('.admin-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        // Remover clase active de todas
+        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        // Agregar clase active al seleccionado
+        this.classList.add('active');
+        document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+        
+        // Cargar contenido correspondiente
+        if (this.dataset.tab === 'cargar') {
+          const candidates = JSON.parse(localStorage.getItem('uvc_candidates') || '[]');
+          loadCandidateForm(candidates);
+        }
+        if (this.dataset.tab === 'resultados') {
+          renderResultsSection(candidates, votes);
+        }
+      });
+    });
+
+    // Renderizar sección de resultados
+    function renderResultsSection(candidates, votes) {
+      const results = {};
+      candidates.forEach(c => {
+        results[c.id] = {
+          votes: 0,
+          name: c.name + ' ' + c.surname,
+          district: c.district,
+          institution: c.institution
+        };
+      });
+      
+      Object.values(votes).forEach(v => {
+        if (results[v.candidateId]) {
+          results[v.candidateId].votes++;
+        }
+      });
+      
+      const totalVotes = Object.values(votes).length;
+      Object.values(results).forEach(r => {
+        r.percent = totalVotes > 0 ? (r.votes / totalVotes * 100).toFixed(2) : 0;
+      });
+      
+      let html = `<h3>Resumen General</h3>`;
+      html += `<p>Total de votos: <strong>${totalVotes}</strong></p>`;
+      html += `<ul>`;
+      
+      // Ordenar por votos descendentes
+      const sorted = Object.entries(results).sort((a, b) => b[1].votes - a[1].votes);
+      
+      sorted.forEach(([id, r]) => {
+        html += `<li>
+          ${r.name} (${r.district})</strong>: ${r.votes} votos (${r.percent}%)
+          <span class="result-percent">${r.percent}%</span>
+        </li>`;
+      });
+      
+      html += `</ul>`;
+      document.getElementById('results-list').innerHTML = html;
+      
+      // Resumen por distrito
+      const districtResults = {};
+      candidates.forEach(c => {
+        if (!districtResults[c.district]) {
+          districtResults[c.district] = { votes: 0, candidates: [] };
+        }
+        districtResults[c.district].votes += results[c.id].votes;
+        districtResults[c.district].candidates.push(c);
+      });
+      
+      let districtHtml = `<p><strong>Distribución por Distrito:</strong></p><ul>`;
+      Object.entries(districtResults).forEach(([district, data]) => {
+        districtHtml += `<li><strong>${district}:</strong> ${data.votes} votos total</li>`;
+      });
+      districtHtml += `</ul>`;
+      document.getElementById('district-summary').innerHTML = districtHtml;
+    }
+
+    // Guardar cambios de candidato
+    function saveCandidateChanges() {
+      const candidates = [];
+      document.querySelectorAll('#candidate-form .form-group').forEach((group, index) => {
+        const c = {
+          id: index + 1,
+          name: group.querySelector('input[name="name_' + (index + 1) + '"]').value || `Candidato ${index + 1}`,
+          surname: group.querySelector('input[name="surname_' + (index + 1) + '"]').value || 'Apellido',
+          district: group.querySelector('input[name="district_' + (index + 1) + '"]').value || 'Churcampa',
+          institution: group.querySelector('input[name="institution_' + (index + 1) + '"]').value || 'I.E. Sin Especificar',
+          list: group.querySelector('input[name="list_' + (index + 1) + '"]').value || 'Sin Lista',
+          avatar: group.querySelector('input[name="avatar_' + (index + 1) + '"]').value || 'initials.png'
+        };
+        candidates.push(c);
+      });
+      
+      saveData(candidates); // Guardar en localStorage
+      alert('Cambios guardados exitosamente.');
+      
+      // Recargar pestaña
+      document.querySelector('.admin-tab.active').click();
+    }
+
+    // Restablecer valores originales
+    function resetCandidates() {
+      if (confirm('¿Restablecer todos los candidatos a los valores originales?')) {
+        // Los valores originales vienen de data/candidates.json
+        fetch('data/candidates.json')
+          .then(r => r.json())
+          .then(data => {
+            saveData(data.candidates);
+            alert('Valores originales restablecidos.');
+            document.querySelector('.admin-tab.active').click();
+          });
+      }
+    }
+
+    // Exportar resultados
+    function exportResults() {
+      const format = document.getElementById('export-format').value;
+      const candidates = JSON.parse(localStorage.getItem('uvc_candidates') || '[]');
+      const votes = JSON.parse(localStorage.getItem('uvc_votes') || '{}');
+      
+      const results = {};
+      candidates.forEach(c => {
+        results[c.id] = {
+          id: c.id,
+          name: c.name + ' ' + c.surname,
+          surname: c.surname,
+          nameFull: c.name,
+          district: c.district,
+          institution: c.institution,
+          list: c.list,
+          votes: 0
+        };
+      });
+      
+      Object.values(votes).forEach(v => {
+        if (results[v.candidateId]) {
+          results[v.candidateId].votes++;
+        }
+      });
+      
+      const totalVotes = Object.values(votes).length;
+      results.totalVotes = totalVotes;
+      
+      let content = '';
+      
+      if (format === 'json') {
+        content = JSON.stringify(results, null, 2);
+      } else {
+        // CSV
+        const headers = ['ID', 'Nombre', 'Apellidos', 'Distrito', 'Institución', 'Lista', 'Votos', 'Porcentaje'];
+        const rows = [headers];
+        
+        const sorted = Object.entries(results)
+          .filter(([k, r]) => r.totalVotes > 0 || r.votes > 0)
+          .sort((a, b) => b[1].votes - a[1].votes);
+        
+        sorted.forEach(([k, r]) => {
+          const percent = r.totalVotes > 0 ? (r.votes / r.totalVotes * 100).toFixed(2) : 0;
+          rows.push([
+            r.id,
+            `"${r.nameFull}"`,
+            `"${r.surname}"`,
+            `"${r.district}"`,
+            `"${r.institution}"`,
+            `"${r.list}"`,
+            r.votes,
+            percent
+          ]);
+        });
+        
+        content = rows.map(row => row.map(cell => cell.replace(/"/g, '')).join(',')).join('\n');
+      }
+      
+      // Mostrar resultado
+      const resultDiv = document.getElementById('export-result');
+      resultDiv.style.display = 'block';
+      resultDiv.innerHTML = `<strong>Exportado successfully as ${format.toUpperCase()}:</strong><br><code>${content.substring(0, 200)}...</code>`;
+      
+      // Guardar en localStorage para descarga
+      localStorage.setItem('exported_data', content);
+      localStorage.setItem('export_format', format);
+    }
+
+    // Copiar al portapapeles
+    function copyToClipboard() {
+      const text = localStorage.getItem('exported_data') || '';
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copiado al portapapeles exitosamente');
+      });
+    }
+
+    // Inicializar al cargar
+    document.addEventListener('DOMContentLoaded', function() {
+      // Verificar si ya hay PIN en la URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const pin = urlParams.get('pin');
+      
+      if (pin) {
+        // Auto-ingresar si PIN coincide
+        if (pin === 'UGEL2026') {
+          document.querySelector('main').innerHTML = renderAdminPanel();
+          document.querySelectorAll('.admin-tab')[0].click();
+          return;
+        }
+      }
+      
+      // Mostrar formulario de PIN por defecto
+    });
+  </script>
+</body>
+</html>

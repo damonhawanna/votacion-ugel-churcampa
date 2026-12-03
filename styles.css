@@ -1,0 +1,443 @@
+/* Sistema de Votación UGEL Churcampa - Estilos Responsivos */
+
+/* Variables de color institucional */
+:root {
+  --primary-color: #2c3e50;        /* Azul oscuro institucional */
+  --secondary-color: #3498db;      /* Azul claro */
+  --accent-color: #e74c3c;          /* Rojo para énfasis */
+  --light-color: #ecf0f1;          /* Gris claro */
+  --white: #ffffff;
+  --dark-text: #2c3e50;
+  --success-color: #27ae60;
+}
+
+/* Reset y base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background-color: #f4f6f9;
+  color: var(--dark-text);
+  line-height: 1.6;
+}
+
+/* Contenedor principal */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Header */
+header {
+  background: var(--white);
+  padding: 20px 0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  position: fixed;
+  width: 100%;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  width: 80px;
+  height: auto;
+}
+
+.header-title {
+  font-size: 1.5rem;
+  color: var(--primary-color);
+  margin-left: 15px;
+  line-height: 1;
+}
+
+.header-title span {
+  color: var(--secondary-color);
+  font-weight: normal;
+}
+
+/* --- INTERFAZ DE VOTACIÓN PÚBLICA --- */
+.voting-page {
+  min-height: 100vh;
+  margin-top: 80px; /* Espacio para header fijo */
+  padding: 40px 0;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+/* Tarjetas de distrito */
+.district-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+  border-left: 4px solid var(--primary-color);
+}
+
+.district-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+}
+
+.district-card h2 {
+  color: var(--primary-color);
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.district-code {
+  background: var(--secondary-color);
+  color: var(--white);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-left: 10px;
+}
+
+/• Candidato card */
+.candidate-card {
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 15px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 15px;
+  align-items: center;
+}
+
+.candidate-card:hover {
+  background: #e9ecef;
+  border-color: var(--secondary-color);
+}
+
+.candidate-card.voted {
+  background: #d5f5e3;
+  border-color: var(--success-color);
+}
+
+.candidate-card.voted::after {
+  content: "✓ VOTADO";
+  background: var(--success-color);
+  color: var(--white);
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  margin-left: auto;
+}
+
+.candidate-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #adb5bd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.candidate-info h3 {
+  font-size: 1rem;
+  margin-bottom: 3px;
+  color: var(--dark-text);
+}
+
+.candidate-info p {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 0;
+}
+
+/* Botón de votar */
+.vote-btn {
+  width: 100%;
+  padding: 12px;
+  background: var(--primary-color);
+  color: var(--white);
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: background 0.2s;
+}
+
+.vote-btn:hover {
+  background: #1a252f;
+}
+
+.vote-btn:disabled {
+  background: #bdc3c7;
+  cursor: not-allowed;
+}
+
+/* Mensajes */
+.message {
+  padding: 15px;
+  border-radius: 6px;
+  margin: 20px 0;
+  display: none;
+}
+
+.message.success {
+  background: #d5f5e3;
+  color: var(--success-color);
+  display: block;
+}
+
+.message.error {
+  background: #fadbd8;
+  color: var(--accent-color);
+  display: block;
+}
+
+/* --- INTERFAZ DE ADMINISTRACIÓN --- */
+.admin-page {
+  min-height: 100vh;
+  padding: 80px 0 20px;
+}
+
+.admin-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.admin-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.admin-card h2 {
+  color: var(--primary-color);
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #eee;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: var(--dark-text);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--secondary-color);
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.admin-tabs {
+  display: flex;
+  background: var(--white);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 20px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.admin-tab {
+  flex: 1;
+  padding: 15px;
+  background: #f8f9fa;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #666;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.admin-tab.active {
+  background: var(--primary-color);
+  color: var(--white);
+}
+
+.admin-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--secondary-color);
+}
+
+.admin-tab:hover:not(.active) {
+  background: #e9ecef;
+}
+
+.tab-content {
+  display: none;
+  padding: 20px 0;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.results-section {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.result-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.result-percent {
+  background: var(--secondary-color);
+  color: var(--white);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.btn {
+  display: inline-block;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-primary {
+  background: var(--primary-color);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background: #1a252f;
+}
+
+.btn-secondary {
+  background: #6c757d;
+  color: var(--white);
+}
+
+.btn-success {
+  background: var(--success-color);
+  color: var(--white);
+}
+
+.btn-warning {
+  background: #f39c12;
+  color: var(--white);
+}
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: var(--white);
+  padding: 30px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 500px;
+  animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-close {
+  color: #666;
+  float: right;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: var(--primary-color);
+}
+
+/* PIN form */
+.pin-input {
+  width: 100%;
+  padding: 15px;
+  font-size: 1.2rem;
+  text-align: center;
+  margin: 10px 0;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .candidate-card {
+    grid-template-columns: 35px 1fr;
+    gap: 10px;
+  }
+  
+  .candidate-avatar {
+    width: 35px;
+    height: 35px;
+    font-size: 0.8rem;
+  }
+  
+  .admin-tab {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+}

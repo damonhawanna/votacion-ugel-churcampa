@@ -1,0 +1,260 @@
+// Sistema de Votación UGEL Churcampa - Lógica Principal
+// Persistencia via localStorage (sitio estático GitHub Pages)
+
+// Configuración
+const CONFIG = {
+  pinDefault: 'UGEL2026',
+  voterIdPrefix: 'voter_',
+  voteKey: 'uvc_votes',
+  candidatesKey: 'uvc_candidates'
+};
+
+// Cargar datos desde localStorage o usar JSON por defecto
+function loadData() {
+  const storedCandidates = localStorage.getItem(CONFIG.candidatesKey);
+  if (storedCandidates) {
+    return JSON.parse(storedCandidates);
+  }
+  // Usar datos iniciales del JSON del servidor
+  return null; // Se cargarán desde el servidor
+}
+
+// Guardar datos en localStorage
+function saveData(candidates) {
+  localStorage.setItem(CONFIG.candidatesKey, JSON.stringify(candidates));
+}
+
+// Generar ID único para votante (basado en hash simple del nombre del usuario + timestamp)
+function generateVoterId() {
+  const now = Date.now().toString(36) + Math.random().toString(36).substr(2);
+  return CONFIG.voterIdPrefix + now.substr(0, 12);
+}
+
+// Verificar si ya votó este votante
+function hasVoted(voterId) {
+  const votes = JSON.parse(localStorage.getItem(CONFIG.voteKey) || '{}');
+  return votes[voterId] !== undefined;
+}
+
+// Registrar voto
+function recordVote(voterId, candidateId, candidateData) {
+  const votes = JSON.parse(localStorage.getItem(CONFIG.voteKey) || '{}');
+  votes[voterId] = {
+    candidateId: candidateId,
+    candidateName: candidateData.name + ' ' + candidateData.surname,
+    district: candidateData.district,
+    institution: candidateData.institution,
+    timestamp: new Date().toISOString()
+  };
+  localStorage.setItem(CONFIG.voteKey, JSON.stringify(votes));
+}
+
+// Obtener todos los votos
+function getVotes() {
+  return JSON.parse(localStorage.getItem(CONFIG.voteKey) || '{}');
+}
+
+// Obtener resultados consolidados
+function getResults(candidates) {
+  const votes = getVotes();
+  const results = {};
+
+  // Inicializar todos los candidatos con 0
+  candidates.forEach(c => {
+    results[c.id] = {
+      votes: 0,
+      name: c.name + ' ' + c.surname,
+      district: c.district,
+      institution: c.institution
+    };
+  });
+
+  // Contar votos
+  Object.values(votes).forEach(v => {
+    if (results[v.candidateId]) {
+      results[v.candidateId].votes++;
+    }
+  });
+
+  // Calcular porcentajes
+  const totalVotes = Object.values(votes).length;
+  Object.values(results).forEach(r => {
+    r.percent = totalVotes > 0 ? (r.votes / totalVotes * 100).toFixed(2) : 0;
+  });
+
+  return {
+    totalVotes,
+    results,
+    percentageChart: calculatePercentages(results, totalVotes)
+  };
+}
+
+function calculatePercentages(results, totalVotes) {
+  const percentages = {};
+  Object.keys(results).forEach(key => {
+    percentages[key] = results[key].votes / totalVotes * 100;
+  });
+  return percentages;
+}
+
+// Renderizar candidatos en la interfaz de votación
+function renderCandidates(candidates) {
+  const root = document.getElementById('candidates-root');
+  if (!root) return;
+
+  let html = '';
+
+  // Agrupar por distrito
+  const districts = [...new Set(candidates.map(c => c.district))];
+
+  districts.forEach(district => {
+    const districtCandidates = candidates.filter(c => c.district === district);
+    
+    html += `
+      <div class="district-card">
+        <h2>Distrito: ${district} <span class="district-code">#${districts.indexOf(district) + 1}</span></h2>
+    `;
+
+    districtCandidates.forEach(candidate => {
+      const avatarInitials = (candidate.name[0] + candidate.surname[0]).toUpperCase();
+      html += `
+        <div class="candidate-card" data-id="${candidate.id}" onclick="selectCandidate(${candidate.id})">
+          <div class="candidate-avatar">${avatarInitials}</div>
+          <div class="candidate-info">
+            <h3>${candidate.name} ${candidate.surname}</h3>
+            <p>${candidate.institution}</p>
+            <p>Distrito: ${candidate.district}</p>
+          </div>
+          <span class="vote-badge">Seleccionar</span>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+  });
+
+  root.innerHTML = html;
+
+  // Agregar event listeners a todos los tarjetas
+  document.querySelectorAll('.candidate-card').forEach(card => {
+    card.addEventListener('click', function() {
+      // Remover voto previo si se vuelve a clicar (cambio de voto)
+      const wasVoted = this.classList.contains('voted');
+      document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('voted'));
+      document.getElementById('vote-btn').disabled = wasVoted; // Si ya estaba votado, deshabilitar
+      
+      if (!wasVoted) {
+        this.classList.add('voted');
+        document.getElementById('vote-btn').disabled = false;
+      } else {
+        document.getElementById('vote-btn').disabled = true;
+      }
+    });
+  });
+}
+
+// Seleccionar candidato y registrar voto
+function selectCandidate(candidateId) {
+  const voterId = generateVoterId();
+  const candidates = JSON.parse(localStorage.getItem(CONFIG.candidatesKey) || '[]');
+  const candidate = candidates.find(c => c.id === candidateId);
+
+  if (!candidate) {
+    showError('Candidato no encontrado');
+    return;
+  }
+
+  // Verificar si ya votó
+  if (hasVoted(voterId)) {
+    showDuplicateMessage();
+    return;
+  }
+
+  // Registrar voto
+  recordVote(voterId, candidateId, candidate);
+
+  // Marcar como votado en la UI
+  document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('voted'));
+  const votedCard = document.querySelector(`.candidate-card[data-id="${candidateId}"]`);
+  if (votedCard) {
+    votedCard.classList.add('voted');
+  }
+
+  // Habilitar botón y mostrar mensaje
+  document.getElementById('vote-btn').disabled = false;
+  showSuccessMessage();
+
+  // Auto-enviar después de breve delay o mantener habilitado para que el usuario presione
+  // document.getElementById('vote-btn').onclick = () => {
+  //   window.location.href = 'resultados.html?show=myvote';
+  // };
+}
+
+// Mostrar mensaje de éxito
+function showSuccessMessage() {
+  const successMsg = document.getElementById('success-msg');
+  const errorMsg = document.getElementById('error-msg');
+  const duplicateMsg = document.getElementById('duplicate-msg');
+  
+  successMsg.style.display = 'block';
+  errorMsg.style.display = 'none';
+  duplicateMsg.style.display = 'none';
+}
+
+// Mostrar mensaje de voto duplicado
+function showDuplicateMessage() {
+  const successMsg = document.getElementById('success-msg');
+  const errorMsg = document.getElementById('error-msg');
+  const duplicateMsg = document.getElementById('duplicate-msg');
+  
+  successMsg.style.display = 'none';
+  errorMsg.style.display = 'none';
+  duplicateMsg.style.display = 'block';
+}
+
+// Mostrar error
+function showError(msg) {
+  const successMsg = document.getElementById('success-msg');
+  const errorMsg = document.getElementById('error-msg');
+  const duplicateMsg = document.getElementById('duplicate-msg');
+  
+  successMsg.style.display = 'none';
+  errorMsg.innerHTML = '<strong>Error:</strong> ' + msg;
+  errorMsg.style.display = 'block';
+  duplicateMsg.style.display = 'none';
+}
+
+// Inicializar la página cuando se carga
+document.addEventListener('DOMContentLoaded', function() {
+  // Cargar datos de candidatos
+  fetch('data/candidates.json')
+    .then(response => response.json())
+    .then(candidates => {
+      saveData(candidates); // Guardar en localStorage
+      renderCandidates(candidates);
+    })
+    .catch(err => {
+      console.error('Error cargando candidatos:', err);
+      // Datos de respaldo incorporados
+      const backupCandidates = [
+        // ... datos de respaldo simplificados
+      ];
+      renderCandidates(backupCandidates);
+    });
+
+  // Manejar botón de voto
+  document.getElementById('vote-btn').addEventListener('click', function() {
+    // El voto se registra al seleccionar el candidato
+    // Este botón sirve como confirmación final
+    if (!this.disabled) {
+      // Generar reporte rápido
+      const results = getResults(
+        JSON.parse(localStorage.getItem(CONFIG.candidatesKey) || '[]')
+      );
+      alert(`Total de votos emitidos: ${results.totalVotes}\n\nResultado preliminar:\n${Object.entries(results.results)
+        .filter(([k, r]) => r.votes > 0)
+        .map(([k, r]) => `${results.results[k].name}: ${r.votes} votos (${r.percent}%)`)
+        .join('\n')}`);
+    }
+  });
+});

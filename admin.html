@@ -64,7 +64,7 @@
       candidates.forEach(c => {
         results[c.id] = {
           votes: 0,
-          name: c.name + ' ' + c.surname,
+          name: [c.name,c.surname].filter(Boolean).join(' '),
           district: c.district,
           institution: c.institution
         };
@@ -143,7 +143,7 @@
       candidates.forEach((c, index) => {
         html += `
           <div class="form-group">
-            <label>Candidato #${c.id} - ${c.name} ${c.surname}</label>
+            <label>Candidato #${c.id} - ${[c.name,c.surname].filter(Boolean).join(' ')}</label>
             <input type="text" value="${c.name}" name="name_${c.id}" placeholder="Nombre">
             <input type="text" value="${c.surname}" name="surname_${c.id}" placeholder="Apellidos">
             <input type="text" value="${c.district}" name="district_${c.id}" placeholder="Distrito (Churcampa, Ihuircancha, etc.)">
@@ -186,7 +186,7 @@
       candidates.forEach(c => {
         results[c.id] = {
           votes: 0,
-          name: c.name + ' ' + c.surname,
+          name: [c.name,c.surname].filter(Boolean).join(' '),
           district: c.district,
           institution: c.institution
         };
@@ -285,7 +285,7 @@
       candidates.forEach(c => {
         results[c.id] = {
           id: c.id,
-          name: c.name + ' ' + c.surname,
+          name: [c.name,c.surname].filter(Boolean).join(' '),
           surname: c.surname,
           nameFull: c.name,
           district: c.district,

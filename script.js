@@ -41,7 +41,7 @@ function recordVote(voterId, candidateId, candidateData) {
   const votes = JSON.parse(localStorage.getItem(CONFIG.voteKey) || '{}');
   votes[voterId] = {
     candidateId: candidateId,
-    candidateName: candidateData.name + ' ' + candidateData.surname,
+    candidateName: [candidateData.name, candidateData.surname].filter(Boolean).join(' ').trim(),
     district: candidateData.district,
     institution: candidateData.institution,
     timestamp: new Date().toISOString()
@@ -116,14 +116,18 @@ function renderCandidates(candidates) {
     `;
 
     districtCandidates.forEach(candidate => {
-      const avatarInitials = (candidate.name[0] + candidate.surname[0]).toUpperCase();
+      const n = (candidate.name||'').trim();
+      const s = (candidate.surname||'').trim();
+      const fullName = [n,s].filter(Boolean).join(' ');
+      const parts = fullName.split(/\s+/).filter(Boolean);
+      const avatarInitials = ((parts[0]?.[0]||'?') + (parts.length>1 ? parts[parts.length-1][0] : (parts[0]?.[1]||''))).toUpperCase();
       html += `
         <div class="candidate-card" data-id="${candidate.id}" onclick="selectCandidate(${candidate.id})">
           <div class="candidate-avatar">${avatarInitials}</div>
           <div class="candidate-info">
-            <h3>${candidate.name} ${candidate.surname}</h3>
-            <p>${candidate.institution}</p>
-            <p>Distrito: ${candidate.district}</p>
+            <h3>${fullName}</h3>
+            <p>${candidate.institution||''}</p>
+            <p>Distrito: ${candidate.district||''}</p>
           </div>
           <span class="vote-badge">Seleccionar</span>
         </div>

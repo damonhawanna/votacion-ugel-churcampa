@@ -441,3 +441,19 @@ header {
     font-size: 0.9rem;
   }
 }
+
+/* Confirmación inline al seleccionar candidato */
+.candidate-card.voted:has(.inline-confirm-btn)::after {
+  content: none;
+}
+.inline-confirm-btn {
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .inline-confirm-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}

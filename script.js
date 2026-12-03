@@ -177,6 +177,11 @@ function renderCandidates(candidates) {
   root.innerHTML = html;
 }
 
+function clearInlineConfirms() {
+  document.querySelectorAll('.inline-confirm-btn').forEach(b => b.remove());
+  document.querySelectorAll('.candidate-card .vote-badge').forEach(b => { b.style.display = ''; });
+}
+
 function selectCandidate(candidateId) {
   if (!currentVoter) {
     showVotingMessage('error', 'Debe ingresar su DNI antes de votar.');
@@ -189,8 +194,21 @@ function selectCandidate(candidateId) {
 
   selectedCandidateId = candidateId;
   document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('voted'));
+  clearInlineConfirms();
+
   const card = document.querySelector(`.candidate-card[data-id="${candidateId}"]`);
-  if (card) card.classList.add('voted');
+  if (card) {
+    card.classList.add('voted');
+    const badge = card.querySelector('.vote-badge');
+    if (badge) badge.style.display = 'none';
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
+    confirmBtn.className = 'btn btn-primary inline-confirm-btn';
+    confirmBtn.textContent = 'Confirmar voto';
+    confirmBtn.onclick = (e) => { e.stopPropagation(); confirmVote(); };
+    card.appendChild(confirmBtn);
+    confirmBtn.focus({ preventScroll: true });
+  }
 
   const btn = document.getElementById('vote-btn');
   if (btn) btn.disabled = false;
@@ -222,6 +240,7 @@ function confirmVote() {
 
   recordVote(voterKeyFromDni(currentVoter.dni), selectedCandidateId, candidate);
 
+  clearInlineConfirms();
   document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('voted'));
   const votedCard = document.querySelector(`.candidate-card[data-id="${selectedCandidateId}"]`);
   if (votedCard) votedCard.classList.add('voted');
@@ -262,6 +281,7 @@ function resetToLogin() {
   clearLoginMsg();
   showVotingMessage(null);
 
+  clearInlineConfirms();
   document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('voted'));
   const btn = document.getElementById('vote-btn');
   if (btn) btn.disabled = true;
@@ -308,6 +328,7 @@ function loginByDni() {
   }
 
   showVotingMessage(null);
+  clearInlineConfirms();
   document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('voted'));
   const btn = document.getElementById('vote-btn');
   if (btn) btn.disabled = true;

@@ -231,19 +231,21 @@ function showError(msg) {
 // Inicializar la página cuando se carga
 document.addEventListener('DOMContentLoaded', function() {
   // Cargar datos de candidatos
+  function normalizeCandidates(data) {
+    const list = Array.isArray(data) ? data : (data && Array.isArray(data.candidates) ? data.candidates : []);
+    return list;
+  }
+
   fetch('data/candidates.json')
-    .then(response => response.json())
-    .then(candidates => {
+    .then(res => res.json())
+    .then(data => {
+      const candidates = normalizeCandidates(data);
       saveData(candidates); // Guardar en localStorage
       renderCandidates(candidates);
     })
     .catch(err => {
       console.error('Error cargando candidatos:', err);
-      // Datos de respaldo incorporados
-      const backupCandidates = [
-        // ... datos de respaldo simplificados
-      ];
-      renderCandidates(backupCandidates);
+      renderCandidates([]);
     });
 
   // Manejar botón de voto

@@ -48,6 +48,7 @@
       // Simulación simple - en producción usarían una consulta más segura
       if (pin === 'UGEL2026') {
         document.querySelector('main').innerHTML = renderAdminPanel();
+        setupAdminTabs();
       } else {
         alert('PIN incorrecto. Intente nuevamente.');
         document.getElementById('pin-input').value = '';
@@ -159,28 +160,28 @@
     }
 
     // Cambiar pestaña
-    document.querySelectorAll('.admin-tab').forEach(tab => {
-      tab.addEventListener('click', function() {
-        // Remover clase active de todas
-        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        
-        // Agregar clase active al seleccionado
-        this.classList.add('active');
-        document.getElementById('tab-' + this.dataset.tab).classList.add('active');
-        
-        // Cargar contenido correspondiente
-        if (this.dataset.tab === 'cargar') {
-          const candidates = JSON.parse(localStorage.getItem('uvc_candidates') || '[]');
-          loadCandidateForm(candidates);
-        }
-        if (this.dataset.tab === 'resultados') {
-          const candidates = JSON.parse(localStorage.getItem('uvc_candidates') || '[]');
-          const votes = JSON.parse(localStorage.getItem('uvc_votes') || '{}');
-          renderResultsSection(candidates, votes);
-        }
+    function setupAdminTabs() {
+      document.querySelectorAll('.admin-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+          document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          this.classList.add('active');
+          const panel = document.getElementById('tab-' + this.dataset.tab);
+          if (panel) panel.classList.add('active');
+          if (this.dataset.tab === 'cargar') {
+            const candidates = JSON.parse(localStorage.getItem('uvc_candidates') || '[]');
+            loadCandidateForm(candidates);
+          }
+          if (this.dataset.tab === 'resultados') {
+            const candidates = JSON.parse(localStorage.getItem('uvc_candidates') || '[]');
+            const votes = JSON.parse(localStorage.getItem('uvc_votes') || '{}');
+            renderResultsSection(candidates, votes);
+          }
+        });
       });
-    });
+      const first = document.querySelector('.admin-tab');
+      if (first) first.click();
+    }
 
     // Renderizar sección de resultados
     function renderResultsSection(candidates, votes) {
@@ -348,7 +349,6 @@
           ]);
         });
         rows.push(['blank','"Voto en blanco"','""','"-"','"-"','"-"', blankVotes, blankPercent]);
-        });
         
         content = rows.map(row => row.map(cell => cell.replace(/"/g, '')).join(',')).join('\n');
       }
@@ -381,7 +381,7 @@
         // Auto-ingresar si PIN coincide
         if (pin === 'UGEL2026') {
           document.querySelector('main').innerHTML = renderAdminPanel();
-          document.querySelectorAll('.admin-tab')[0].click();
+          setupAdminTabs();
           return;
         }
       }
